@@ -16,7 +16,9 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.journeyapps.barcodescanner.BarcodeCallback
 import com.journeyapps.barcodescanner.BarcodeResult
+import com.journeyapps.barcodescanner.DefaultDecoderFactory
 import com.journeyapps.barcodescanner.DecoratedBarcodeView
+import com.google.zxing.BarcodeFormat
 
 /**
  * Кастомный НЕ-полноэкранный сканер QR (Путь 2).
@@ -102,6 +104,19 @@ class QrScanActivity : AppCompatActivity() {
                 1f
             )
             setStatusText("")
+            // Явно перечисляем форматы. Раньше набор зависел от сборки ZXing:
+            // на части устройств читался только QR, и матричные этикетки
+            // поставщиков (DataMatrix — «KENT / Отгрузка / Блок 1») не
+            // распознавались вовсе. Теперь поддержаны и они.
+            decoderFactory = DefaultDecoderFactory(listOf(
+                BarcodeFormat.QR_CODE,
+                BarcodeFormat.DATA_MATRIX,
+                BarcodeFormat.CODE_128,
+                BarcodeFormat.CODE_39,
+                BarcodeFormat.EAN_13,
+                BarcodeFormat.ITF,
+                BarcodeFormat.PDF_417
+            ))
         }
 
         val panel = LinearLayout(this).apply {
