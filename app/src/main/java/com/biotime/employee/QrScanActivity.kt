@@ -207,15 +207,15 @@ class QrScanActivity : AppCompatActivity() {
         // Декодируем каждый появляющийся QR НЕПРЕРЫВНО. Камеру не закрываем
         // автоматически (даже когда счётчик достиг need): каждый код уходит в веб,
         // а закрытие — только по крестику, «Назад» или при отсутствии моста в веб.
-        // Автофокус: ОДИН раз навёлся и держит фокус (AUTO), а не постоянная
-        // перефокусировка (CONTINUOUS). Именно CONTINUOUS давал «сканирует через
-        // раз»: камера непрерывно ездила фокусом, и в момент детекции кадр был
-        // размыт. Плюс включаем сценовой режим (контраст), авто-экспозицию и
-        // точечный замер — на глянцевых стикерах это заметно ускоряет чтение.
+        // Автофокус: НЕПРЕРЫВНЫЙ. Одиночный (AUTO) наводился один раз при
+        // старте и «залипал»: поднёс этикетку ближе — кадр мутный, и сканер
+        // долго не читает. CONTINUOUS подстраивается под расстояние. Сценовой
+        // режим, авто-экспозиция и точечный замер оставляем — на глянцевых
+        // стикерах они ускоряют захват.
         try {
             barcodeView?.getCameraSettings()?.apply {
                 setAutoFocusEnabled(true)
-                setFocusMode(com.journeyapps.barcodescanner.camera.CameraSettings.FocusMode.AUTO)
+                setFocusMode(com.journeyapps.barcodescanner.camera.CameraSettings.FocusMode.CONTINUOUS)
                 setBarcodeSceneModeEnabled(true)
                 setExposureEnabled(true)
                 setMeteringEnabled(true)
