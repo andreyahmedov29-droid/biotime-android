@@ -17,12 +17,8 @@ import androidx.appcompat.app.AppCompatActivity
 import com.journeyapps.barcodescanner.BarcodeCallback
 import com.journeyapps.barcodescanner.BarcodeResult
 import com.journeyapps.barcodescanner.DefaultDecoderFactory
-import com.journeyapps.barcodescanner.DecoderFactory
-import com.journeyapps.barcodescanner.MultiFormatDecoder
 import com.journeyapps.barcodescanner.DecoratedBarcodeView
 import com.google.zxing.BarcodeFormat
-import com.google.zxing.DecodeHintType
-import com.google.zxing.MultiFormatReader
 
 /**
  * Кастомный НЕ-полноэкранный сканер QR (Путь 2).
@@ -112,7 +108,7 @@ class QrScanActivity : AppCompatActivity() {
             // на части устройств читался только QR, и матричные этикетки
             // поставщиков (DataMatrix — «KENT / Отгрузка / Блок 1») не
             // распознавались вовсе. Теперь поддержаны и они.
-            decoderFactory = HardDecoderFactory(listOf(
+            decoderFactory = DefaultDecoderFactory(listOf(
                 BarcodeFormat.QR_CODE,
                 BarcodeFormat.DATA_MATRIX,
                 BarcodeFormat.CODE_128,
@@ -391,22 +387,3 @@ class QrScanActivity : AppCompatActivity() {
     }
 }
 
-/**
- * Декодер «с дожиманием» — для плохо пропечатанных и мятых этикеток:
- *  • TRY_HARDER заставляет ZXing перебирать больше вариантов на каждом кадре
- *    (медленнее, но заметно чаще читает зашумлённый код);
- *  • ALSO_INVERTED — читает и инвертированные коды (светлый код на тёмном фоне),
- *    которые обычный декодер пропускает;
- *  • POSSIBLE_FORMATS — только нужные форматы: перебор не тратится на лишние.
- */
-private class HardDecoderFactory(
-    private val formats: List<BarcodeFormat>
-) : DecoderFactory() {
-    override fun createDecoder(hints: Map<DecodeHintType, Any>): MultiFormatDecoder {
-        val h = HashMap<DecodeHintType, Any>(hints)
-        h[DecodeHintType.TRY_HARDER] = true
-        h[DecodeHintType.ALSO_INVERTED] = true
-        h[DecodeHintType.POSSIBLE_FORMATS] = formats
-        return MultiFormatDecoder(MultiFormatReader().apply { setHints(h) })
-    }
-}
