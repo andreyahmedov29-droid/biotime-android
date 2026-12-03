@@ -751,6 +751,14 @@ class MainActivity : AppCompatActivity() {
         fun speak(text: String) {
             speakNative(text)
         }
+
+        // Счётчик сканера из веба: веб присылает РЕАЛЬНО зачтённые места
+        // (после ответа сервера), чтобы панель не показывала «10 / 2» при
+        // ручном вводе лишних номеров.
+        @android.webkit.JavascriptInterface
+        fun setScanCount(done: Int, need: Int) {
+            runOnUiThread { QrScanActivity.current?.setCounts(done, need) }
+        }
     }
 
     // Нативное озвучивание фразы. Вызывается из JS-моста (speak), выполняет TTS

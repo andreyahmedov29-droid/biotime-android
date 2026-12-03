@@ -262,6 +262,18 @@ class QrScanActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * Счётчик из веба: показывает РЕАЛЬНО зачтённые места, а не число нажатий.
+     * Раньше счётчик увеличивался на каждый скан/ввод локально, поэтому при
+     * ручном вводе лишних номеров выходило «10 / 2»: сервер их отклонял, а
+     * панель всё равно считала.
+     */
+    fun setCounts(doneCount: Int, needCount: Int) {
+        done = doneCount.coerceAtLeast(0)
+        if (needCount > 0) need = needCount
+        runOnUiThread { counterText?.text = "$done / $need" }
+    }
+
     private fun handleScanned(code: String) {
         val signal = webSignal
         if (signal == null) {
