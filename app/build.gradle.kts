@@ -14,8 +14,8 @@ android {
         // Версия APK. Единый источник — version.json в корне репозитория:
         // CI (build-apk.yml) синхронизирует valueCode/versionName из него
         // перед сборкой, поэтому при поднятии версии правьте ТОЛЬКО version.json.
-        versionCode = 57
-        versionName = "1.1.36"
+        versionCode = 58
+        versionName = "1.1.37"
     }
 
     buildTypes {
