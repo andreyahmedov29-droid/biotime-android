@@ -4,12 +4,15 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.InputType
 import android.view.ViewGroup
 import android.util.TypedValue
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.EditText
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.journeyapps.barcodescanner.BarcodeCallback
 import com.journeyapps.barcodescanner.BarcodeResult
@@ -181,6 +184,24 @@ class QrScanActivity : AppCompatActivity() {
         this.torchBtn = torchBtn
         container.addView(torchBtn)
 
+        // Кнопка «клавиатура»: QR не всегда читается (мятая/бликующая этикетка).
+        // Водитель вводит номер с этикетки — «1», если написано «Бокс 1», — а не
+        // полный код места: код соберёт веб и привяжет к текущему клиенту.
+        val kbBtn = TextView(this).apply {
+            text = "⌨"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
+            gravity = Gravity.CENTER
+            val size = dp(52f).toInt()
+            val lp = FrameLayout.LayoutParams(size, size).apply {
+                gravity = Gravity.TOP or Gravity.START
+                setMargins(dp(18f).toInt(), dp(82f).toInt(), 0, 0)
+            }
+            layoutParams = lp
+            background = torchDefaultBg()
+            setOnClickListener { askManualBox() }
+        }
+        container.addView(kbBtn)
+
         setContentView(container)
 
         // Декодируем каждый появляющийся QR НЕПРЕРЫВНО. Камеру не закрываем
@@ -215,6 +236,30 @@ class QrScanActivity : AppCompatActivity() {
                 // ignore
             }
         })
+    }
+
+    /**
+     * Ручной ввод номера бокса: водитель набирает номер с этикетки («1» при
+     * надписи «Бокс 1»), номер уходит в веб тем же путём, что и отсканированный
+     * QR, — веб соберёт код места текущего клиента и привяжет его.
+     */
+    private fun askManualBox() {
+        val input = EditText(this).apply {
+            hint = "Бокс №"
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setSingleLine(true)
+            setPadding(dp(16f).toInt(), dp(12f).toInt(), dp(16f).toInt(), dp(12f).toInt())
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Ввод номера бокса")
+            .setMessage("Введите номер с этикетки — например, 1, если написано «Бокс 1»")
+            .setView(input)
+            .setPositiveButton("Ввести") { _, _ ->
+                val v = input.text.toString().trim()
+                if (v.isNotEmpty()) handleScanned(v)
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
     }
 
     private fun handleScanned(code: String) {
